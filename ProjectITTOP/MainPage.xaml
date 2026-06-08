@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodels="clr-namespace:ProjectITTOP.ViewModels"
+             x:Class="ProjectITTOP.MainPage"
+             BackgroundColor="#171a21">
+
+    <ContentPage.BindingContext>
+        <viewmodels:MainViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+
+        <HorizontalStackLayout Grid.Row="0" Padding="20,10,20,5" Spacing="10">
+            <Label Text="Steam" FontAttributes="Bold" FontSize="26" TextColor="#66c0f4"/>
+            <Label Text="Скидки &amp; Раздачи" FontSize="26" TextColor="White" FontAttributes="Bold"/>
+        </HorizontalStackLayout>
+
+        <SearchBar Grid.Row="1" 
+                   Placeholder="Поиск игры..." 
+                   Text="{Binding SearchQuery}"
+                   TextColor="White"
+                   PlaceholderColor="#626366"
+                   CancelButtonColor="#66c0f4"
+                   BackgroundColor="#1b2838"
+                   Margin="15,5"/>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*, *" ColumnSpacing="15" Margin="15,5,15,10">
+            <StackLayout Grid.Column="0">
+                <Label Text="Сортировка:" TextColor="#66c0f4" FontSize="12" Margin="5,0"/>
+                <Border StrokeShape="RoundRectangle 4" BackgroundColor="#1b2838" StrokeThickness="0" HeightRequest="45">
+                    <Picker ItemsSource="{Binding SortOptions}" 
+                            SelectedItem="{Binding SelectedSortOption}" 
+                            TitleColor="#626366"
+                            TextColor="White"/>
+                </Border>
+            </StackLayout>
+
+            <StackLayout Grid.Column="1">
+                <Label Text="Регион Магазина:" TextColor="#66c0f4" FontSize="12" Margin="5,0"/>
+                <Border StrokeShape="RoundRectangle 4" BackgroundColor="#1b2838" StrokeThickness="0" HeightRequest="45">
+                    <Picker ItemsSource="{Binding Regions}" 
+                            SelectedItem="{Binding SelectedRegion}" 
+                            TitleColor="#626366"
+                            TextColor="White"/>
+                </Border>
+            </StackLayout>
+        </Grid>
+
+        <RefreshView Grid.Row="3" 
+                     IsRefreshing="{Binding IsRefreshing}" 
+                     Command="{Binding LoadGamesCommand}"
+                     RefreshColor="#66c0f4">
+
+            <CollectionView ItemsSource="{Binding Games}" Margin="12,0">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout ItemSpacing="12" Orientation="Vertical"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border StrokeShape="RoundRectangle 8" 
+                                StrokeThickness="0" 
+                                BackgroundColor="#1b2838">
+
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer 
+                                    Command="{Binding BindingContext.OpenGameCommand, Source={RelativeSource AncestorType={x:Type viewmodels:MainViewModel}}}"
+                                    CommandParameter="{Binding}" />
+                            </Border.GestureRecognizers>
+
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroupList>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="#1b2838" />
+                                                <Setter Property="Scale" Value="1.0" />
+                                                <Setter Property="Opacity" Value="1.0" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="#2a3f55" />
+                                                <Setter Property="Scale" Value="0.98" />
+                                                <Setter Property="Opacity" Value="0.8" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateGroupList>
+                            </VisualStateManager.VisualStateGroups>
+
+                            <Grid ColumnDefinitions="130, *" HeightRequest="95">
+
+                                <Image Grid.Column="0" 
+                                       Source="{Binding ImageUrl}" 
+                                       Aspect="AspectFill"/>
+
+                                <Grid Grid.Column="1" RowDefinitions="*, Auto" Padding="12,10">
+
+                                    <Label Grid.Row="0" 
+                                           Text="{Binding Title}" 
+                                           TextColor="White" 
+                                           FontSize="15" 
+                                           FontAttributes="Bold" 
+                                           MaxLines="2" 
+                                           LineBreakMode="TailTruncation"/>
+
+                                    <HorizontalStackLayout Grid.Row="1" Spacing="10" VerticalOptions="End">
+                                        <Border StrokeShape="RoundRectangle 4" 
+                                                StrokeThickness="0"
+                                                BackgroundColor="#4c9123"
+                                                Padding="6,3">
+                                            <Label Text="{Binding DiscountPercent}" 
+                                                   TextColor="#a3cf06" 
+                                                   FontAttributes="Bold" 
+                                                   FontSize="13"/>
+                                        </Border>
+
+                                        <Label Text="{Binding OriginalPrice}" 
+                                               TextColor="#626366" 
+                                               TextDecorations="Strikethrough" 
+                                               VerticalOptions="Center" 
+                                               FontSize="12"/>
+
+                                        <Label Text="{Binding CurrentPrice}" 
+                                               TextColor="#beee11" 
+                                               FontAttributes="Bold" 
+                                               VerticalOptions="Center" 
+                                               FontSize="14"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>
